@@ -1,2 +1,23 @@
-# ChosenOs
-this is my own operation system i said i made by myself and no one believed in it so thats the repo
+# ChosenOS Kernel
+
+Educational freestanding x86 kernel skeleton with boot assembly, GDT, IDT, paging, PIC timer IRQ and VGA logging.
+
+## Build
+
+```bash
+make clean
+make
+```
+
+## Run
+
+```bash
+make run
+```
+
+## Debug
+
+```bash
+make debug
+./scripts/debug-gdb.sh
+```

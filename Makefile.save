@@ -1,0 +1,39 @@
+ARCH := i386
+BUILD := build
+CC := gcc
+AS := nasm
+LD := ldCFLAGS := -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin -nostdlib -Wall -Wextra -Iinclude LDFLAGS := -m elf_i386 -T linker/kernel.ld -nostdlib
+
+ASM_SOURCES := arch/x86_64/boot/entry64.asm arch/x86_64/cpu/isr.asm
+C_SOURCES := kernel/init.c kernel/printk.c kernel/panic.c kernel/scheduler.c arch/x86_64/cpu/gdt.c arch/x86_64/cpu/idt.c arch/x86_64/mm/pmm.c arch/x86_64/mm/paging.c
+OBJECTS := $(patsubst %.asm,$(BUILD)/%.o,$(ASM_SOURCES)) $(patsubst %.c,$(BUILD)/%.o,$(C_SOURCES))
+
+.PHONY: all clean run disasm symbols
+
+all: $(BUILD)/kernel.elf
+
+$(BUILD)/kernel.elf: $(OBJECTS)
+	$(LD) $(LDFLAGS) -o $@ $^
+
+$(BUILD)/%.o: %.asm
+	mkdir -p $(dir $@)
+	$(AS) -f elf32 $< -o $@
+
+$(BUILD)/%.o: %.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+run: all
+	qemu-system-i386 -kernel $(BUILD)/kernel.elf -serial stdio -no-reboot -no-shutdown -d int,cpu_reset -D $(BUILD)/qemu.log
+
+debug: all
+	qemu-system-i386 -kernel $(BUILD)/kernel.elf -serial stdio -S -s
+
+disasm: all
+	objdump -d $(BUILD)/kernel.elf | less
+
+symbols: all
+	nm -n $(BUILD)/kernel.elf
+
+clean:
+	rm -rf $(BUILD)
